@@ -1,0 +1,77 @@
+{
+  "tracks": {
+    "excel": {
+      "label": "Excel — Data Entry",
+      "icon": "󱎏",
+      "open": "https://exceljet.net/",
+      "items": [
+        { "id": "basics", "label": "Workbook, sheets, cells, ribbon" },
+        { "id": "entry", "label": "Entering/editing data + formats" },
+        { "id": "sort", "label": "Sort, filter, find & replace" },
+        { "id": "formulas", "label": "SUM, AVERAGE, COUNT, IF" },
+        { "id": "validation", "label": "Data validation + dropdowns" },
+        { "id": "tables", "label": "Tables + conditional formatting" },
+        { "id": "lookup", "label": "VLOOKUP/XLOOKUP, TRIM, TEXT" },
+        { "id": "pivot", "label": "PivotTables basics" },
+        { "id": "print", "label": "Print/PDF + page setup" },
+        { "id": "project", "label": "Mini project: entry log + summary" }
+      ]
+    },
+    "backend": {
+      "label": "Backend — Python",
+      "icon": "󰌠",
+      "open": "~/Development/backend-roadmap.md",
+      "items": [
+        { "id": "p1", "label": "Phase 1 — Python core" },
+        { "id": "p2", "label": "Phase 2 — Linux + Python" },
+        { "id": "p3", "label": "Phase 3 — Backend APIs" },
+        { "id": "p4", "label": "Phase 4 — Databases" },
+        { "id": "p5", "label": "Phase 5 — Automation + networking" },
+        { "id": "p6", "label": "Phase 6 — AI/ML (later)" }
+      ]
+    },
+    "frontend": {
+      "label": "Frontend",
+      "icon": "󰖟",
+      "open": "~/Development/frontend-roadmap.md",
+      "items": [
+        { "id": "foundation", "label": "Foundation — CSS/Grid/Figma" },
+        { "id": "animation", "label": "Animation + JS core" },
+        { "id": "dataviz", "label": "Data viz" },
+        { "id": "django", "label": "Django" },
+        { "id": "polish", "label": "Polish & post" }
+      ]
+    },
+    "design": {
+      "label": "Design — Figma",
+      "icon": "󰏘",
+      "open": "~/Development/plans/career/design-roadmap.md",
+      "items": [
+        { "id": "d1", "label": "D1 — Fundamentals" },
+        { "id": "d2", "label": "D2 — System" },
+        { "id": "d3", "label": "D3 — Handoff" }
+      ]
+    },
+    "hacking": {
+      "label": "Hacking — Security",
+      "icon": "󰒃",
+      "open": "~/Development/hacking-roadmap.md",
+      "items": [
+        { "id": "linux", "label": "Linux CLI, files & permissions", "open": "https://overthewire.org/wargames/bandit/" },
+        { "id": "network", "label": "TCP/IP, DNS, HTTP basics", "open": "https://www.cloudflare.com/learning/" },
+        { "id": "recon", "label": "Recon & enumeration (nmap, DNS)", "open": "https://tryhackme.com/module/network-security" },
+        { "id": "web", "label": "Web: requests, cookies, auth", "open": "https://portswigger.net/web-security" },
+        { "id": "burp", "label": "Burp Suite fundamentals", "open": "https://portswigger.net/web-security/getting-started" },
+        { "id": "owasp", "label": "OWASP Top 10", "open": "https://owasp.org/www-project-top-ten/" },
+        { "id": "tools", "label": "Wireshark, tcpdump, netcat", "open": "https://tryhackme.com/module/network-security" },
+        { "id": "privesc", "label": "Linux privilege escalation", "open": "https://tryhackme.com/module/linux-privilege-escalation" },
+        { "id": "windows", "label": "Windows & Active Directory basics", "open": "https://tryhackme.com/module/windows-fundamentals" },
+        { "id": "scripting", "label": "Python/Bash for security automation", "open": "https://automatetheboringstuff.com/" },
+        { "id": "ctf", "label": "Complete 3 beginner CTF rooms", "open": "https://tryhackme.com/hacktivities" },
+        { "id": "report", "label": "Write a vulnerability report", "open": "https://www.hackerone.com/vulnerability-management/report" },
+        { "id": "blue", "label": "Hardening & detection basics", "open": "https://tryhackme.com/module/cyber-defence" },
+        { "id": "capstone", "label": "Capstone: full lab walkthrough", "open": "https://tryhackme.com/module/offensive-security-introduction" }
+      ]
+    }
+  }
+}

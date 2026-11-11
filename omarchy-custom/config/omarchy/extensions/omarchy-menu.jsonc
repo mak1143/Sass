@@ -1,0 +1,110 @@
+{
+  // Learning module actions (kept outside the generated block).
+  "learn.learning.continue": {"icon":"󰐊","label":"Continue learning","action":"sass-learn next --open"},
+  "learn.learning.add": {"icon":"󰐕","label":"Add learning module","action":"omarchy-launch-floating-terminal-with-presentation sass-learn add-track"},
+  "learn.learning.add-item": {"icon":"󰐍","label":"Add item to a module","action":"omarchy-launch-floating-terminal-with-presentation sass-learn add-item"},
+  "learn.learning.edit": {"icon":"󰏫","label":"Edit learning modules","action":"omarchy-launch-floating-terminal-with-presentation sass-learn edit"},
+  "learn.learning.validate": {"icon":"󰗠","label":"Validate learning modules","action":"omarchy-launch-floating-terminal-with-presentation sass-learn validate"},
+
+  // Sass launcher settings / troubleshooting (kept outside the generated block).
+  "sass": {"icon":"󰀻","label":"Sass Launcher"},
+  "sass.settings": {"icon":"󰒓","label":"Settings","description":"Window, navigation, search, zoom and config.json","action":"omarchy-launch-floating-terminal-with-presentation sass-settings"},
+  "sass.learn": {"icon":"󰧑","label":"My Learning","target":"learn.learning"},
+  "sass.doctor": {"icon":"󰗇","label":"Doctor / troubleshoot","action":"omarchy-launch-floating-terminal-with-presentation sh -c \"sass doctor; read -r -p 'Press Enter to close' _\""},
+  "sass.reload": {"icon":"󰑐","label":"Reload launcher","action":"omarchy-shell -q shell rescanPlugins"},
+
+  // >>> sass-learning (generated) >>>
+  "learn.learning": {"icon":"󰧑","label":"My Learning"},
+  "learn.learning.excel": {"icon": "󱎏", "label": "Excel — Data Entry  1/10"},
+  "learn.learning.excel.open": {"label": "Open reference", "action": "omarchy-launch-browser https://exceljet.net/"},
+  "learn.learning.excel.basics": {"label": "Workbook, sheets, cells, ribbon", "checked": "sass-learn done excel basics", "action": "sass-learn toggle excel basics && sass-learn sync"},
+  "learn.learning.excel.entry": {"label": "Entering/editing data + formats", "checked": "sass-learn done excel entry", "action": "sass-learn toggle excel entry && sass-learn sync"},
+  "learn.learning.excel.sort": {"label": "Sort, filter, find & replace", "checked": "sass-learn done excel sort", "action": "sass-learn toggle excel sort && sass-learn sync"},
+  "learn.learning.excel.formulas": {"label": "SUM, AVERAGE, COUNT, IF", "checked": "sass-learn done excel formulas", "action": "sass-learn toggle excel formulas && sass-learn sync"},
+  "learn.learning.excel.validation": {"label": "Data validation + dropdowns", "checked": "sass-learn done excel validation", "action": "sass-learn toggle excel validation && sass-learn sync"},
+  "learn.learning.excel.tables": {"label": "Tables + conditional formatting", "checked": "sass-learn done excel tables", "action": "sass-learn toggle excel tables && sass-learn sync"},
+  "learn.learning.excel.lookup": {"label": "VLOOKUP/XLOOKUP, TRIM, TEXT", "checked": "sass-learn done excel lookup", "action": "sass-learn toggle excel lookup && sass-learn sync"},
+  "learn.learning.excel.pivot": {"label": "PivotTables basics", "checked": "sass-learn done excel pivot", "action": "sass-learn toggle excel pivot && sass-learn sync"},
+  "learn.learning.excel.print": {"label": "Print/PDF + page setup", "checked": "sass-learn done excel print", "action": "sass-learn toggle excel print && sass-learn sync"},
+  "learn.learning.excel.project": {"label": "Mini project: entry log + summary", "checked": "sass-learn done excel project", "action": "sass-learn toggle excel project && sass-learn sync"},
+  "learn.learning.backend": {"icon": "󰌠", "label": "Backend — Python  1/6"},
+  "learn.learning.backend.open": {"label": "Open reference", "action": "omarchy-launch-editor /home/mrr_denys/Development/backend-roadmap.md"},
+  "learn.learning.backend.p1": {"label": "Phase 1 — Python core", "checked": "sass-learn done backend p1", "action": "sass-learn toggle backend p1 && sass-learn sync"},
+  "learn.learning.backend.p2": {"label": "Phase 2 — Linux + Python", "checked": "sass-learn done backend p2", "action": "sass-learn toggle backend p2 && sass-learn sync"},
+  "learn.learning.backend.p3": {"label": "Phase 3 — Backend APIs", "checked": "sass-learn done backend p3", "action": "sass-learn toggle backend p3 && sass-learn sync"},
+  "learn.learning.backend.p4": {"label": "Phase 4 — Databases", "checked": "sass-learn done backend p4", "action": "sass-learn toggle backend p4 && sass-learn sync"},
+  "learn.learning.backend.p5": {"label": "Phase 5 — Automation + networking", "checked": "sass-learn done backend p5", "action": "sass-learn toggle backend p5 && sass-learn sync"},
+  "learn.learning.backend.p6": {"label": "Phase 6 — AI/ML (later)", "checked": "sass-learn done backend p6", "action": "sass-learn toggle backend p6 && sass-learn sync"},
+  "learn.learning.frontend": {"icon": "󰖟", "label": "Frontend  0/5"},
+  "learn.learning.frontend.open": {"label": "Open reference", "action": "omarchy-launch-editor /home/mrr_denys/Development/frontend-roadmap.md"},
+  "learn.learning.frontend.foundation": {"label": "Foundation — CSS/Grid/Figma", "checked": "sass-learn done frontend foundation", "action": "sass-learn toggle frontend foundation && sass-learn sync"},
+  "learn.learning.frontend.animation": {"label": "Animation + JS core", "checked": "sass-learn done frontend animation", "action": "sass-learn toggle frontend animation && sass-learn sync"},
+  "learn.learning.frontend.dataviz": {"label": "Data viz", "checked": "sass-learn done frontend dataviz", "action": "sass-learn toggle frontend dataviz && sass-learn sync"},
+  "learn.learning.frontend.django": {"label": "Django", "checked": "sass-learn done frontend django", "action": "sass-learn toggle frontend django && sass-learn sync"},
+  "learn.learning.frontend.polish": {"label": "Polish & post", "checked": "sass-learn done frontend polish", "action": "sass-learn toggle frontend polish && sass-learn sync"},
+  "learn.learning.design": {"icon": "󰏘", "label": "Design — Figma  0/3"},
+  "learn.learning.design.open": {"label": "Open reference", "action": "omarchy-launch-editor /home/mrr_denys/Development/plans/career/design-roadmap.md"},
+  "learn.learning.design.d1": {"label": "D1 — Fundamentals", "checked": "sass-learn done design d1", "action": "sass-learn toggle design d1 && sass-learn sync"},
+  "learn.learning.design.d2": {"label": "D2 — System", "checked": "sass-learn done design d2", "action": "sass-learn toggle design d2 && sass-learn sync"},
+  "learn.learning.design.d3": {"label": "D3 — Handoff", "checked": "sass-learn done design d3", "action": "sass-learn toggle design d3 && sass-learn sync"},
+  "learn.learning.hacking": {"icon": "󰒃", "label": "Hacking — Security  0/14"},
+  "learn.learning.hacking.open": {"label": "Open reference", "action": "omarchy-launch-editor /home/mrr_denys/Development/hacking-roadmap.md"},
+  "learn.learning.hacking.linux": {"label": "Linux CLI, files & permissions", "checked": "sass-learn done hacking linux", "action": "sass-learn toggle hacking linux && sass-learn sync"},
+  "learn.learning.hacking.ref-linux": {"label": "↗ Linux CLI, files & permissions", "when": "! sass-learn done hacking linux", "action": "omarchy-launch-browser https://overthewire.org/wargames/bandit/"},
+  "learn.learning.hacking.network": {"label": "TCP/IP, DNS, HTTP basics", "checked": "sass-learn done hacking network", "action": "sass-learn toggle hacking network && sass-learn sync"},
+  "learn.learning.hacking.ref-network": {"label": "↗ TCP/IP, DNS, HTTP basics", "when": "! sass-learn done hacking network", "action": "omarchy-launch-browser https://www.cloudflare.com/learning/"},
+  "learn.learning.hacking.recon": {"label": "Recon & enumeration (nmap, DNS)", "checked": "sass-learn done hacking recon", "action": "sass-learn toggle hacking recon && sass-learn sync"},
+  "learn.learning.hacking.ref-recon": {"label": "↗ Recon & enumeration (nmap, DNS)", "when": "! sass-learn done hacking recon", "action": "omarchy-launch-browser https://tryhackme.com/module/network-security"},
+  "learn.learning.hacking.web": {"label": "Web: requests, cookies, auth", "checked": "sass-learn done hacking web", "action": "sass-learn toggle hacking web && sass-learn sync"},
+  "learn.learning.hacking.ref-web": {"label": "↗ Web: requests, cookies, auth", "when": "! sass-learn done hacking web", "action": "omarchy-launch-browser https://portswigger.net/web-security"},
+  "learn.learning.hacking.burp": {"label": "Burp Suite fundamentals", "checked": "sass-learn done hacking burp", "action": "sass-learn toggle hacking burp && sass-learn sync"},
+  "learn.learning.hacking.ref-burp": {"label": "↗ Burp Suite fundamentals", "when": "! sass-learn done hacking burp", "action": "omarchy-launch-browser https://portswigger.net/web-security/getting-started"},
+  "learn.learning.hacking.owasp": {"label": "OWASP Top 10", "checked": "sass-learn done hacking owasp", "action": "sass-learn toggle hacking owasp && sass-learn sync"},
+  "learn.learning.hacking.ref-owasp": {"label": "↗ OWASP Top 10", "when": "! sass-learn done hacking owasp", "action": "omarchy-launch-browser https://owasp.org/www-project-top-ten/"},
+  "learn.learning.hacking.tools": {"label": "Wireshark, tcpdump, netcat", "checked": "sass-learn done hacking tools", "action": "sass-learn toggle hacking tools && sass-learn sync"},
+  "learn.learning.hacking.ref-tools": {"label": "↗ Wireshark, tcpdump, netcat", "when": "! sass-learn done hacking tools", "action": "omarchy-launch-browser https://tryhackme.com/module/network-security"},
+  "learn.learning.hacking.privesc": {"label": "Linux privilege escalation", "checked": "sass-learn done hacking privesc", "action": "sass-learn toggle hacking privesc && sass-learn sync"},
+  "learn.learning.hacking.ref-privesc": {"label": "↗ Linux privilege escalation", "when": "! sass-learn done hacking privesc", "action": "omarchy-launch-browser https://tryhackme.com/module/linux-privilege-escalation"},
+  "learn.learning.hacking.windows": {"label": "Windows & Active Directory basics", "checked": "sass-learn done hacking windows", "action": "sass-learn toggle hacking windows && sass-learn sync"},
+  "learn.learning.hacking.ref-windows": {"label": "↗ Windows & Active Directory basics", "when": "! sass-learn done hacking windows", "action": "omarchy-launch-browser https://tryhackme.com/module/windows-fundamentals"},
+  "learn.learning.hacking.scripting": {"label": "Python/Bash for security automation", "checked": "sass-learn done hacking scripting", "action": "sass-learn toggle hacking scripting && sass-learn sync"},
+  "learn.learning.hacking.ref-scripting": {"label": "↗ Python/Bash for security automation", "when": "! sass-learn done hacking scripting", "action": "omarchy-launch-browser https://automatetheboringstuff.com/"},
+  "learn.learning.hacking.ctf": {"label": "Complete 3 beginner CTF rooms", "checked": "sass-learn done hacking ctf", "action": "sass-learn toggle hacking ctf && sass-learn sync"},
+  "learn.learning.hacking.ref-ctf": {"label": "↗ Complete 3 beginner CTF rooms", "when": "! sass-learn done hacking ctf", "action": "omarchy-launch-browser https://tryhackme.com/hacktivities"},
+  "learn.learning.hacking.report": {"label": "Write a vulnerability report", "checked": "sass-learn done hacking report", "action": "sass-learn toggle hacking report && sass-learn sync"},
+  "learn.learning.hacking.ref-report": {"label": "↗ Write a vulnerability report", "when": "! sass-learn done hacking report", "action": "omarchy-launch-browser https://www.hackerone.com/vulnerability-management/report"},
+  "learn.learning.hacking.blue": {"label": "Hardening & detection basics", "checked": "sass-learn done hacking blue", "action": "sass-learn toggle hacking blue && sass-learn sync"},
+  "learn.learning.hacking.ref-blue": {"label": "↗ Hardening & detection basics", "when": "! sass-learn done hacking blue", "action": "omarchy-launch-browser https://tryhackme.com/module/cyber-defence"},
+  "learn.learning.hacking.capstone": {"label": "Capstone: full lab walkthrough", "checked": "sass-learn done hacking capstone", "action": "sass-learn toggle hacking capstone && sass-learn sync"},
+  "learn.learning.hacking.ref-capstone": {"label": "↗ Capstone: full lab walkthrough", "when": "! sass-learn done hacking capstone", "action": "omarchy-launch-browser https://tryhackme.com/module/offensive-security-introduction"},
+  // <<< sass-learning (generated) <<<
+
+  // Extend the Quickshell Omarchy menu with JSONC.
+  //
+  // IDs are object keys. The parent is inferred from the dotted id, so
+  // "personal.notes" appears under "personal", and "personal" appears on the
+  // root menu. Reuse an existing id to override/extend it.
+  //
+  // Fields:
+  //   icon        Nerd Font glyph shown in the icon column.
+  //   label       Visible row title.
+  //   action      Shell command to run. If omitted, the row is a submenu.
+  //   target      Existing submenu id to open. Use for links/aliases.
+  //   provider    Runtime provider function/command returning JSON rows.
+  //   aliases     alternate `omarchy menu summon <name>` routes; also searchable.
+  //   description Optional subtitle and extra search text.
+  //   when        Shell condition; hide row when it fails.
+  //   checked     Shell condition; append ✓ when it succeeds.
+  //
+  // Examples:
+  // "personal": {"icon":"","label":"Personal"},
+  // "personal.notes": {"icon":"󰎞","label":"Notes","action":"omarchy-launch-editor ~/notes"},
+  // "personal.files": {"icon":"","label":"Files","action":"uwsm-app -- nautilus ~/Documents"},
+  //
+  // Only use provider when a provider_name function or command named "name"
+  // returns JSON rows. Static submenus only need dotted ids.
+  //
+  // Example: replace the default About action by reusing the same id. Existing
+  // fields are kept unless overridden.
+  // "about": {"icon":"","label":"About","action":"omarchy-launch-or-focus-tui \"zsh -c 'fastfetch; read -k 1'\""},
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sass Settings
+Comment=Configure and troubleshoot the Sass launcher
+Exec=omarchy-launch-floating-terminal-with-presentation sass-settings
+Icon=preferences-system
+Terminal=false
+Categories=Settings;Utility;
+Keywords=sass;launcher;settings;doctor;

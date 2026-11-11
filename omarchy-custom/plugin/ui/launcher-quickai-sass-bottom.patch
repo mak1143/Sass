@@ -1,0 +1,101 @@
+--- omarchy-custom/plugin/ui/LauncherWindow.qml.upstream	2026-11-07 01:30:17.269251807 +0000
++++ omarchy-custom/plugin/ui/LauncherWindow.qml	2026-11-11 04:27:17.553352096 +0000
+@@ -344,6 +344,17 @@
+     if (actionPanel.item) actionPanel.item.filter = ""
+   }
+ 
++  // Quick AI: hand the current query to a browser AI search.
++  // Override the target with SASS_QUICK_AI (use %s for the query).
++  function quickAI() {
++    var template = Quickshell.env("SASS_QUICK_AI") || "https://www.perplexity.ai/search?q=%s"
++    var q = String(window.query || "").trim()
++    var url = template.indexOf("%s") >= 0 ? template.replace("%s", encodeURIComponent(q)) : template
++    if (!q) url = url.replace(/[?&]q=$/, "")
++    Util.execArgv(["omarchy-launch-browser", url])
++    window.dismissRequested()
++  }
++
+   function toggleDropdown() {
+     if (window.dropdownOpen || !window.atRoot) { window.dropdownOpen = false; return }
+     window.dropdownOpen = true
+@@ -579,6 +590,8 @@
+       return window.handlePopupKey(event, actionPanel.item, ctrl, alt)
+     }
+ 
++    if (alt && !ctrl && !shift && enter) { window.quickAI(); return true }
++
+     if (window.view.kind === "alias") {
+       if (enter) { window.saveAlias(); return true }
+       if (key === Qt.Key_Space) return true
+@@ -716,7 +729,7 @@
+ 
+       // Room left of the filter button; argument pills sit right after the
+       // typed text (ref 04 §2.2 WidthSizer).
+-      readonly property real queryRoom: (filterButton.visible ? filterButton.x - window.px(12) : header.width - window.px(20)) - queryText.x
++      readonly property real queryRoom: (quickAIButton.visible ? quickAIButton.x - window.px(12) : header.width - window.px(20)) - queryText.x
+ 
+       Text {
+         id: queryText
+@@ -808,46 +821,47 @@
+       }
+ 
+       Rectangle {
+-        id: filterButton
+-        visible: window.atRoot && !window.compact
++        id: quickAIButton
++        visible: !window.compact
+         anchors.right: parent.right
+         anchors.rightMargin: window.px(16)
+         anchors.verticalCenter: parent.verticalCenter
+         height: window.px(28)
+-        width: filterRow.implicitWidth + window.px(20)
+-        radius: 0
+-        color: Util.alpha(window.look.foreground, window.dropdownOpen ? 0.12 : 0.06)
++        width: quickAIRow.implicitWidth + window.px(20)
++        radius: window.px(12)
++        color: Util.alpha(window.look.foreground, quickAIMouse.containsMouse ? 0.12 : 0.06)
+         border.width: 1
+         border.color: Util.alpha(window.look.foreground, 0.12)
+ 
+         Row {
+-          id: filterRow
++          id: quickAIRow
+           anchors.centerIn: parent
+-          spacing: window.px(6)
++          spacing: window.px(8)
+ 
+           Text {
+             anchors.verticalCenter: parent.verticalCenter
+             textFormat: Text.PlainText
+-            text: (RootSearch.FILTERS.filter(function(f) { return f.id === window.rootFilter })[0] || RootSearch.FILTERS[0]).title
++            text: "Quick AI"
+             color: window.look.foreground
+-            opacity: window.rootFilter === "all" ? 0.7 : 1
++            opacity: quickAIMouse.containsMouse ? 1 : 0.75
+             font.family: window.look.fontFamily
+             font.pixelSize: Math.round(Style.font.bodySmall * window.zoom)
+           }
+-          Text {
++
++          KeyHint {
+             anchors.verticalCenter: parent.verticalCenter
+-            textFormat: Text.PlainText
+-            text: "▾"
++            keys: "Alt ↵"
+             color: window.look.foreground
+-            opacity: 0.6
+-            font.pixelSize: Math.round(Style.font.bodySmall * window.zoom)
++            zoom: window.zoom
+           }
+         }
+ 
+         MouseArea {
++          id: quickAIMouse
+           anchors.fill: parent
++          hoverEnabled: true
+           cursorShape: Qt.PointingHandCursor
+-          onClicked: { window.toggleDropdown(); keyCatcher.forceActiveFocus() }
++          onClicked: { window.quickAI(); keyCatcher.forceActiveFocus() }
+         }
+       }
+ 

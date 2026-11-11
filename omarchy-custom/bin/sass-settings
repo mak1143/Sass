@@ -1,0 +1,199 @@
+#!/usr/bin/env bash
+# Settings and troubleshooting for the Sass launcher.
+#
+#   sass-settings          interactive settings menu (floating terminal)
+#   sass-settings --json   print current general settings + config.json
+#   sass-settings --doctor run the launcher doctor
+
+set -uo pipefail
+
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/sass"
+CONFIG="$CONFIG_DIR/config.json"
+IPC=(omarchy-shell sass)
+
+have_gum() { command -v gum >/dev/null 2>&1; }
+
+ipc_ok() { command -v omarchy-shell >/dev/null 2>&1 && "${IPC[@]}" ping >/dev/null 2>&1; }
+
+general() {
+  "${IPC[@]}" call settings.getGeneralSettings '{}' 2>/dev/null | jq -r '.data // empty'
+}
+
+set_general() {
+  local result
+  result=$("${IPC[@]}" call settings.updateGeneralSettings "$1" 2>&1)
+  if ! jq -e '.ok == true' >/dev/null 2>&1 <<<"$result"; then
+    printf 'could not save: %s\n' "$result" >&2
+    return 1
+  fi
+}
+
+ensure_config() {
+  [[ -f $CONFIG ]] && return 0
+  mkdir -p "$CONFIG_DIR"
+  cat >"$CONFIG" <<'JSON'
+{
+  "logLevel": "info",
+  "keepVisibleOnFocusLoss": false,
+  "currencyRates": true,
+  "remToPxRate": 16,
+  "workHoursPerDay": 8,
+  "clockFormat": "auto"
+}
+JSON
+}
+
+cfg_get() {
+  [[ -f $CONFIG ]] || return 0
+  jq -r --arg k "$1" 'if has($k) then .[$k] else empty end' "$CONFIG" 2>/dev/null
+}
+
+cfg_set() {
+  local key=$1 value=$2 tmp
+  ensure_config
+  tmp=$(mktemp)
+  if jq --arg k "$key" --argjson v "$value" '.[$k] = $v' "$CONFIG" >"$tmp"; then
+    mv "$tmp" "$CONFIG"
+  else
+    rm -f "$tmp"
+    printf 'invalid value for %s: %s\n' "$key" "$value" >&2
+    return 1
+  fi
+}
+
+choose() {
+  local header=$1
+  shift
+  if have_gum; then
+    gum choose --header "$header" "$@"
+  else
+    local i=1 option
+    for option in "$@"; do printf '%2d) %s\n' "$i" "$option"; i=$((i + 1)); done
+    local reply
+    read -r -p '> ' reply
+    [[ $reply =~ ^[0-9]+$ ]] && printf '%s\n' "${@:$reply:1}"
+  fi
+}
+
+ask() {
+  local header=$1 default=${2:-} reply
+  have_gum && { gum input --header "$header" --value "$default"; return; }
+  read -r -p "$header [$default]: " reply
+  printf '%s\n' "${reply:-$default}"
+}
+
+pause() { [[ -t 0 ]] && read -r -p 'Press Enter to return to settings… ' _ || true; }
+
+print_json() {
+  ensure_config
+  local g
+  g=$(general)
+  [[ -n $g ]] || g='{}'
+  jq -n --argjson general "$g" --argjson config "$(jq '.' "$CONFIG")" \
+    '{general: $general, config: $config}'
+}
+
+run_doctor() {
+  if have_gum; then
+    sass doctor 2>&1 | gum pager 2>/dev/null || sass doctor
+  else
+    sass doctor
+    pause
+  fi
+}
+
+reload_launcher() {
+  omarchy-shell -q shell rescanPlugins >/dev/null 2>&1 && echo "launcher reloaded"
+  sleep 1
+}
+
+main_loop() {
+  if ! ipc_ok; then
+    printf 'Sass is not running (omarchy-shell sass ping failed).\n'
+    printf 'Try: sass doctor\n'
+    pause
+    return 1
+  fi
+  ensure_config
+
+  while true; do
+    local g wm esc nav sens zoom timeout favs clock rates level choice
+    g=$(general)
+    wm=$(jq -r '.windowMode' <<<"$g")
+    esc=$(jq -r '.escapeKeyBehavior' <<<"$g")
+    nav=$(jq -r '.navigationBindings' <<<"$g")
+    sens=$(jq -r '.rootSearchSensitivity' <<<"$g")
+    zoom=$(jq -r '.uiZoom' <<<"$g")
+    timeout=$(jq -r '.popToRootTimeout' <<<"$g")
+    favs=$(jq -r '.showFavoritesInCompactMode' <<<"$g")
+    clock=$(cfg_get clockFormat)
+    rates=$(cfg_get currencyRates)
+    level=$(cfg_get logLevel)
+
+    choice=$(choose "Sass settings  (Esc to close)" \
+      "Window mode: $wm" \
+      "Escape behavior: $esc" \
+      "Navigation bindings: $nav" \
+      "Search sensitivity: $sens" \
+      "UI zoom: $zoom" \
+      "Pop-to-root timeout: ${timeout}s" \
+      "Favorites in compact mode: $favs" \
+      "Clock format: $clock" \
+      "Currency rates: $rates" \
+      "Log level: $level" \
+      "Edit config.json" \
+      "Run doctor" \
+      "Reload launcher" \
+      "Done") || return 0
+    [[ -z $choice || $choice == Done ]] && return 0
+
+    case $choice in
+      Window\ mode:*)
+        v=$(choose "Window mode" expanded compact) && [[ -n $v ]] && set_general "{\"windowMode\":\"$v\"}" ;;
+      Escape\ behavior:*)
+        v=$(choose "Escape behavior" pop-back-or-close close-and-pop-to-root) && [[ -n $v ]] && set_general "{\"escapeKeyBehavior\":\"$v\"}" ;;
+      Navigation\ bindings:*)
+        v=$(choose "Navigation bindings" emacs vim-motions) && [[ -n $v ]] && set_general "{\"navigationBindings\":\"$v\"}" ;;
+      Search\ sensitivity:*)
+        v=$(choose "Search sensitivity" low medium high) && [[ -n $v ]] && set_general "{\"rootSearchSensitivity\":\"$v\"}" ;;
+      UI\ zoom:*)
+        v=$(ask "UI zoom (0.6 – 2.0)" "$zoom")
+        [[ $v =~ ^[0-9]+([.][0-9]+)?$ ]] && set_general "{\"uiZoom\":$v}" ;;
+      Pop-to-root\ timeout:*)
+        v=$(ask "Pop-to-root timeout in seconds (0 disables)" "$timeout")
+        [[ $v =~ ^[0-9]+$ ]] && set_general "{\"popToRootTimeout\":$v}" ;;
+      Favorites\ in\ compact\ mode:*)
+        v=$(choose "Show favorites in compact mode" true false) && [[ -n $v ]] && set_general "{\"showFavoritesInCompactMode\":$v}" ;;
+      Clock\ format:*)
+        v=$(choose "Clock format" auto 12h 24h) && [[ -n $v ]] && cfg_set clockFormat "\"$v\"" ;;
+      Currency\ rates:*)
+        v=$(choose "Currency rates (only network request)" true false) && [[ -n $v ]] && cfg_set currencyRates "$v" ;;
+      Log\ level:*)
+        v=$(choose "Log level" debug info warn error) && [[ -n $v ]] && cfg_set logLevel "\"$v\"" ;;
+      Edit\ config.json)
+        if command -v omarchy-launch-editor >/dev/null 2>&1; then
+          omarchy-launch-editor "$CONFIG"
+        else
+          "${EDITOR:-nano}" "$CONFIG"
+        fi ;;
+      Run\ doctor) run_doctor ;;
+      Reload\ launcher) reload_launcher ;;
+    esac
+  done
+}
+
+case "${1:-}" in
+  --json) print_json ;;
+  --doctor) run_doctor ;;
+  -h|--help|help)
+    cat <<'HELP'
+Settings and troubleshooting for the Sass launcher.
+
+  sass-settings          interactive settings menu (floating terminal)
+  sass-settings --json   print current general settings + config.json
+  sass-settings --doctor run the launcher doctor
+HELP
+    ;;
+  *)
+    main_loop ;;
+esac

@@ -1,0 +1,755 @@
+#!/usr/bin/env python3
+"""Personal learning tracks for the Omarchy/Sass launcher.
+
+Config:  ~/.config/sass/learning.jsonc   (strict JSON: no comments)
+State:   ~/.local/state/sass/learning.json
+Menu:    generated block in ~/.config/omarchy/extensions/omarchy-menu.jsonc
+
+Usage:
+  sass-learn sync
+  sass-learn status
+  sass-learn next [--open] [--track <id>]
+  sass-learn done <track> <item>
+  sass-learn toggle <track> <item>
+  sass-learn add-track
+  sass-learn add-item [<track>]
+  sass-learn remove-track [<track>]
+  sass-learn edit
+  sass-learn validate
+  sass-learn doctor
+  sass-learn setup-sync [<git-dir-or-url>]
+  sass-learn pull | push
+"""
+
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+HOME = os.path.expanduser("~")
+CONFIG = os.path.join(HOME, ".config", "sass", "learning.jsonc")
+STATE_DIR = os.path.join(HOME, ".local", "state", "sass")
+STATE = os.path.join(STATE_DIR, "learning.json")
+EXTENSION = os.path.join(HOME, ".config", "omarchy", "extensions", "omarchy-menu.jsonc")
+
+START = "  // >>> sass-learning (generated) >>>"
+END = "  // <<< sass-learning (generated) <<<"
+
+USAGE = (
+    "usage: sass-learn sync|status|next [--open] [--track <id>]\n"
+    "       sass-learn done|toggle <track> <item>\n"
+    "       sass-learn add-track|add-item [<track>]|remove-track [<track>]\n"
+    "       sass-learn edit|validate|doctor|pull|push\n"
+    "       sass-learn setup-sync [<git-dir-or-url>]"
+)
+
+
+def fail(message):
+    print("sass-learn: " + message, file=sys.stderr)
+    sys.exit(2)
+
+
+def slug(value):
+    value = re.sub(r"[^a-z0-9]+", "-", str(value).lower()).strip("-")
+    return value or "item"
+
+
+def read_json(path, default):
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            return json.load(handle)
+    except FileNotFoundError:
+        return default
+    except json.JSONDecodeError as error:
+        hint = ""
+        if "//" in str(error.doc or "") or "/*" in str(error.doc or ""):
+            hint = " (this file must be strict JSON, comments are not allowed)"
+        fail("%s: %s%s" % (path, error, hint))
+
+
+def write_atomic(path, text, mode=0o600):
+    path = os.path.realpath(path)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    handle, temp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".sass-learn-")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as out:
+            out.write(text)
+        os.chmod(temp, mode)
+        os.replace(temp, path)
+    except BaseException:
+        try:
+            os.unlink(temp)
+        except OSError:
+            pass
+        raise
+
+
+def normalize(config):
+    """Fill in missing item ids so every consumer can trust item['id']."""
+    if not isinstance(config, dict) or not isinstance(config.get("tracks"), dict):
+        return config
+    for track in config["tracks"].values():
+        if not isinstance(track, dict):
+            continue
+        items = track.get("items")
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            item["id"] = slug(item.get("id") or item.get("label") or "")
+    return config
+
+
+def validate_config(config):
+    errors = []
+    if not isinstance(config, dict):
+        return ["config is not an object"]
+    tracks = config.get("tracks")
+    if not isinstance(tracks, dict) or not tracks:
+        return ["no tracks"]
+
+    seen_tracks = set()
+    for key, track in tracks.items():
+        if not isinstance(track, dict):
+            errors.append("track %r is not an object" % key)
+            continue
+        track_id = slug(key)
+        if track_id in seen_tracks:
+            errors.append("duplicate track id %r" % track_id)
+        seen_tracks.add(track_id)
+        if not str(track.get("label") or "").strip():
+            errors.append("track %r is missing a label" % key)
+        if track.get("open") is not None and not isinstance(track.get("open"), str):
+            errors.append("track %r: open must be a string" % key)
+        items = track.get("items")
+        if not isinstance(items, list) or not items:
+            errors.append("track %r has no items" % key)
+            continue
+        seen_items = set()
+        for index, item in enumerate(items):
+            if not isinstance(item, dict):
+                errors.append("track %r item %d is not an object" % (key, index))
+                continue
+            item_id = slug(item.get("id") or item.get("label") or "")
+            if item_id == "item":
+                errors.append("track %r item %d has no id or label" % (key, index))
+                continue
+            if item_id in seen_items:
+                errors.append("track %r has duplicate item id %r" % (key, item_id))
+            seen_items.add(item_id)
+            if not str(item.get("label") or "").strip():
+                errors.append("track %r item %r is missing a label" % (key, item_id))
+            if item.get("open") is not None and not isinstance(item.get("open"), str):
+                errors.append("track %r item %r: open must be a string" % (key, item_id))
+    return errors
+
+
+def load_config():
+    config = normalize(read_json(CONFIG, None))
+    errors = validate_config(config)
+    if errors:
+        fail("invalid config %s:\n  %s\nrun 'sass-learn validate' for details" % (CONFIG, "\n  ".join(errors)))
+    return config
+
+
+def save_config(config):
+    write_atomic(CONFIG, json.dumps(config, indent=2, ensure_ascii=False) + "\n", mode=0o644)
+
+
+def load_state():
+    state = read_json(STATE, {})
+    return state if isinstance(state, dict) else {}
+
+
+def save_state(state):
+    write_atomic(STATE, json.dumps(state, indent=2, sort_keys=True) + "\n")
+
+
+def is_done(state, track, item):
+    return bool(state.get(track, {}).get(item))
+
+
+def progress(track, state, items):
+    total = len(items)
+    done = sum(1 for item in items if is_done(state, track, item["id"]))
+    return done, total
+
+
+def open_command(target):
+    target = os.path.expanduser(str(target))
+    if target.startswith(("http://", "https://")):
+        return "omarchy-launch-browser " + shlex.quote(target)
+    return "omarchy-launch-editor " + shlex.quote(target)
+
+
+def render_block(config, state):
+    lines = [START]
+    lines.append('  "learn.learning": {"icon":"󰧑","label":"My Learning"},')
+    for key, track in config["tracks"].items():
+        track_id = slug(key)
+        items = track.get("items") or []
+        done, total = progress(track_id, state, items)
+        label = "%s  %d/%d" % (track.get("label", key), done, total)
+        header = {"icon": track.get("icon", ""), "label": label}
+        lines.append('  "learn.learning.%s": %s,' % (track_id, json.dumps(header, ensure_ascii=False)))
+        if track.get("open"):
+            lines.append(
+                '  "learn.learning.%s.open": %s,'
+                % (
+                    track_id,
+                    json.dumps(
+                        {"label": "Open reference", "action": open_command(track["open"])},
+                        ensure_ascii=False,
+                    ),
+                )
+            )
+        for item in items:
+            item_id = slug(item["id"])
+            entry = {
+                "label": item.get("label", item_id),
+                "checked": "sass-learn done %s %s" % (track_id, item_id),
+                "action": "sass-learn toggle %s %s && sass-learn sync" % (track_id, item_id),
+            }
+            lines.append('  "learn.learning.%s.%s": %s,' % (track_id, item_id, json.dumps(entry, ensure_ascii=False)))
+            if item.get("open"):
+                lines.append(
+                    '  "learn.learning.%s.ref-%s": %s,'
+                    % (
+                        track_id,
+                        item_id,
+                        json.dumps(
+                            {
+                                "label": "↗ " + item.get("label", item_id),
+                                "when": "! sass-learn done %s %s" % (track_id, item_id),
+                                "action": open_command(item["open"]),
+                            },
+                            ensure_ascii=False,
+                        ),
+                    )
+                )
+    lines.append(END)
+    return "\n".join(lines) + "\n"
+
+
+def sync():
+    config = load_config()
+    state = load_state()
+    block = render_block(config, state)
+
+    try:
+        with open(EXTENSION, "r", encoding="utf-8") as handle:
+            text = handle.read()
+    except FileNotFoundError:
+        text = "{\n}\n"
+
+    if START in text and END in text:
+        before = text[: text.index(START)]
+        after = text[text.index(END) + len(END) :]
+        updated = before + block.rstrip("\n") + after
+    else:
+        brace = text.find("{")
+        if brace < 0:
+            fail("no opening brace in " + EXTENSION)
+        updated = text[: brace + 1] + "\n" + block + text[brace + 1 :]
+
+    backup = EXTENSION + ".bak.sass-learn"
+    if not os.path.exists(backup):
+        shutil.copy2(EXTENSION, backup)
+    write_atomic(EXTENSION, updated, mode=0o644)
+
+    for key, track in config["tracks"].items():
+        done, total = progress(slug(key), state, track.get("items") or [])
+        print("%-28s %d/%d" % (track.get("label", key), done, total))
+
+
+def toggle(track, item):
+    config = load_config()
+    track_id = slug(track)
+    tracks = {slug(key): value for key, value in config["tracks"].items()}
+    if track_id not in tracks:
+        fail("unknown track: " + track)
+    item_ids = {slug(entry["id"]) for entry in tracks[track_id]["items"]}
+    item_id = slug(item)
+    if item_id not in item_ids:
+        fail("unknown item for %s: %s" % (track, item))
+    state = load_state()
+    track_state = state.setdefault(track_id, {})
+    if track_state.get(item_id):
+        track_state.pop(item_id, None)
+    else:
+        track_state[item_id] = True
+    save_state(state)
+
+
+def done(track, item):
+    state = load_state()
+    sys.exit(0 if is_done(state, slug(track), slug(item)) else 1)
+
+
+def status():
+    config = load_config()
+    state = load_state()
+    total_done = 0
+    total_items = 0
+    for key, track in config["tracks"].items():
+        done_count, item_count = progress(slug(key), state, track.get("items") or [])
+        total_done += done_count
+        total_items += item_count
+        print("%-28s %d/%d" % (track.get("label", key), done_count, item_count))
+    print("%-28s %d/%d" % ("TOTAL", total_done, total_items))
+
+
+def notify(message):
+    if shutil.which("notify-send"):
+        subprocess.run(["notify-send", "Learning", message], check=False)
+
+
+def next_item(track_filter=None, do_open=False):
+    config = load_config()
+    state = load_state()
+    matches = []
+    for key, track in config["tracks"].items():
+        track_id = slug(key)
+        if track_filter and track_id != slug(track_filter):
+            continue
+        for item in track.get("items") or []:
+            if not is_done(state, track_id, item["id"]):
+                matches.append((track_id, track, item))
+
+    if not matches:
+        message = "All learning tracks complete."
+        print(message)
+        notify(message)
+        return
+
+    track_id, track, item = matches[0]
+    done_count, item_count = progress(track_id, state, track.get("items") or [])
+    print(
+        "%s — %s  [%d/%d]"
+        % (track.get("label", track_id), item.get("label", item["id"]), done_count, item_count)
+    )
+    if do_open:
+        target = item.get("open") or track.get("open")
+        if target:
+            subprocess.Popen(open_command(target), shell=True, start_new_session=True)
+        else:
+            print("No reference set for this item.")
+
+
+def validate_cmd():
+    config = normalize(read_json(CONFIG, None))
+    errors = validate_config(config)
+    if errors:
+        print("invalid: %s" % CONFIG)
+        for error in errors:
+            print("  - " + error)
+        sys.exit(2)
+    tracks = config["tracks"]
+    items = sum(len(track.get("items") or []) for track in tracks.values())
+    print("ok: %d tracks, %d items — %s" % (len(tracks), items, CONFIG))
+
+
+def gum_available():
+    return shutil.which("gum") is not None
+
+
+def prompt(header, placeholder="", value=""):
+    if gum_available():
+        cmd = ["gum", "input", "--header", header]
+        if placeholder:
+            cmd += ["--placeholder", placeholder]
+        if value:
+            cmd += ["--value", value]
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        return result.stdout.strip() if result.returncode == 0 else None
+    try:
+        return input(header + ": ").strip()
+    except EOFError:
+        return None
+
+
+def write_block(header, text=""):
+    if gum_available():
+        result = subprocess.run(
+            ["gum", "write", "--header", header, "--width", "100", "--height", "16"],
+            input=text,
+            capture_output=True,
+            text=True,
+        )
+        return result.stdout if result.returncode == 0 else None
+    return edit_in_editor(text)
+
+
+def choose(header, options):
+    if not options:
+        return None
+    if gum_available():
+        result = subprocess.run(
+            ["gum", "choose", "--header", header, *options], capture_output=True, text=True
+        )
+        return result.stdout.strip() if result.returncode == 0 else None
+    try:
+        for index, option in enumerate(options, 1):
+            print("%2d) %s" % (index, option))
+        value = input("> ").strip()
+        return options[int(value) - 1] if value.isdigit() and 1 <= int(value) <= len(options) else None
+    except (EOFError, ValueError):
+        return None
+
+
+def confirm(message):
+    if gum_available():
+        return subprocess.run(["gum", "confirm", message], check=False).returncode == 0
+    try:
+        return input(message + " [y/N] ").strip().lower() in ("y", "yes")
+    except EOFError:
+        return False
+
+
+def edit_in_editor(text):
+    editor = os.environ.get("EDITOR") or os.environ.get("VISUAL") or "nano"
+    handle, path = tempfile.mkstemp(suffix=".txt", prefix="sass-learn-items-")
+    os.close(handle)
+    try:
+        with open(path, "w", encoding="utf-8") as out:
+            out.write(text)
+        subprocess.run([editor, path], check=False)
+        with open(path, "r", encoding="utf-8") as handle_in:
+            return handle_in.read()
+    finally:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+
+
+def parse_items(text):
+    items = []
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if "|" in line:
+            label, _, link = line.partition("|")
+            label, link = label.strip(), link.strip()
+        else:
+            label, link = line, ""
+        if not label:
+            continue
+        item = {"id": slug(label), "label": label}
+        if link:
+            item["open"] = link
+        items.append(item)
+    return items
+
+
+def resolve_track(config, needle):
+    matches = [key for key in config["tracks"] if slug(key) == slug(needle)]
+    if not matches:
+        matches = [
+            key
+            for key, track in config["tracks"].items()
+            if slug(track.get("label") or "") == slug(needle)
+        ]
+    return matches[0] if matches else None
+
+
+def add_track():
+    if not sys.stdin.isatty():
+        fail("add-track needs an interactive terminal")
+    config = load_config()
+    name = prompt("Track name", "e.g. Hacking")
+    if not name:
+        fail("cancelled")
+    if resolve_track(config, name):
+        fail("track already exists: " + name)
+    icon = prompt("Icon glyph (optional)", "e.g. 󰒃") or ""
+    reference = prompt("Reference URL or file (optional)", "https://...") or ""
+
+    template = (
+        "# One item per line: Label | optional URL\n"
+        "# Example: Linux CLI, files & permissions | https://overthewire.org/wargames/bandit/\n"
+    )
+    items = parse_items(write_block("Items for " + name, template))
+    if not items:
+        fail("no items, nothing added")
+    if not confirm("Add %r with %d items?" % (name, len(items))):
+        fail("cancelled")
+
+    track = {"label": name, "icon": icon, "items": items}
+    if reference:
+        track["open"] = reference
+    config["tracks"][slug(name)] = track
+    save_config(config)
+    sync()
+
+
+def add_item(track=None):
+    config = load_config()
+    if not track:
+        labels = [t.get("label") or k for k, t in config["tracks"].items()]
+        choice = choose("Add item to which track?", labels)
+        if not choice:
+            fail("cancelled")
+        track = choice
+    key = resolve_track(config, track)
+    if not key:
+        fail("unknown track: " + track)
+
+    label = prompt("Item label", "e.g. Practice nmap scans")
+    if not label:
+        fail("cancelled")
+    link = prompt("Reference URL or file (optional)", "https://...") or ""
+    item_id = slug(label)
+    if any(slug(existing["id"]) == item_id for existing in config["tracks"][key]["items"]):
+        fail("item already exists in %s: %s" % (track, label))
+
+    item = {"id": item_id, "label": label}
+    if link:
+        item["open"] = link
+    config["tracks"][key]["items"].append(item)
+    save_config(config)
+    sync()
+
+
+def remove_track(track=None):
+    config = load_config()
+    if not track:
+        labels = [t.get("label") or k for k, t in config["tracks"].items()]
+        choice = choose("Remove which track?", labels)
+        if not choice:
+            fail("cancelled")
+        track = choice
+    key = resolve_track(config, track)
+    if not key:
+        fail("unknown track: " + track)
+    if not confirm("Remove %r and its progress?" % (config["tracks"][key].get("label") or key)):
+        fail("cancelled")
+    progress_state = load_state()
+    progress_state.pop(slug(key), None)
+    del config["tracks"][key]
+    save_config(config)
+    save_state(progress_state)
+    sync()
+
+
+def edit():
+    if shutil.which("omarchy-launch-editor"):
+        subprocess.Popen(["omarchy-launch-editor", CONFIG])
+    else:
+        editor = os.environ.get("EDITOR") or "nano"
+        subprocess.run([editor, CONFIG], check=False)
+    print("When done: sass-learn validate && sass-learn sync")
+
+
+def repo_root():
+    result = subprocess.run(
+        ["git", "-C", os.path.dirname(os.path.realpath(CONFIG)), "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        fail("learning config is not inside a git repo: " + CONFIG)
+    return result.stdout.strip()
+
+
+def git_has_remote(repo):
+    result = subprocess.run(["git", "-C", repo, "remote"], capture_output=True, text=True)
+    return bool(result.stdout.strip())
+
+
+def pull():
+    repo = repo_root()
+    if not git_has_remote(repo):
+        print("no git remote configured; add one with: git -C %s remote add origin <url>" % repo)
+        return
+    subprocess.run(["git", "-C", repo, "pull", "--rebase", "--autostash"], check=False)
+    sync()
+
+
+def push():
+    repo = repo_root()
+    paths = [os.path.realpath(CONFIG)]
+    if os.path.exists(STATE):
+        paths.append(os.path.realpath(STATE))
+    subprocess.run(["git", "-C", repo, "add", "--", *paths], check=False)
+    staged = subprocess.run(["git", "-C", repo, "diff", "--cached", "--quiet"], check=False)
+    if staged.returncode != 0:
+        subprocess.run(["git", "-C", repo, "commit", "-m", "learning: update progress"], check=False)
+    if not git_has_remote(repo):
+        print("committed locally; add a remote to sync: git -C %s remote add origin <url>" % repo)
+        return
+    subprocess.run(["git", "-C", repo, "push"], check=False)
+
+
+def doctor():
+    config = normalize(read_json(CONFIG, None))
+    errors = validate_config(config)
+    state = load_state()
+    total_done = total_items = 0
+    if not errors:
+        for key, track in config["tracks"].items():
+            done_count, item_count = progress(slug(key), state, track.get("items") or [])
+            total_done += done_count
+            total_items += item_count
+
+    print("config:   %s" % CONFIG)
+    print("state:    %s" % STATE)
+    print("menu:     %s" % EXTENSION)
+    print("tracks:   %d" % (0 if errors else len(config["tracks"])))
+    print("items:    %d" % total_items)
+    print("progress: %d/%d" % (total_done, total_items))
+    print("valid:    %s" % ("yes" if not errors else "NO — " + "; ".join(errors)))
+
+    repo = subprocess.run(
+        ["git", "-C", os.path.dirname(os.path.realpath(CONFIG)), "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        text=True,
+    )
+    if repo.returncode == 0:
+        print("git repo: %s" % repo.stdout.strip())
+        remote = subprocess.run(
+            ["git", "-C", repo.stdout.strip(), "remote", "-v"], capture_output=True, text=True
+        )
+        print("remote:   %s" % (remote.stdout.strip() or "(none — push needs an origin)"))
+    else:
+        print("git repo: none (cross-device sync not configured)")
+
+    print("tools:    " + ", ".join(
+        "%s=%s" % (name, "yes" if shutil.which(name) else "no")
+        for name in ("gum", "notify-send", "omarchy-launch-browser", "omarchy-launch-editor")
+    ))
+    try:
+        with open(EXTENSION, "r", encoding="utf-8") as handle:
+            text = handle.read()
+        print("block:    %s" % ("present" if START in text and END in text else "missing (run sync)"))
+    except FileNotFoundError:
+        print("block:    missing menu file")
+
+
+def looks_like_url(value):
+    return "://" in value or value.startswith("git@") or value.endswith(".git")
+
+
+def move_into(src, dst):
+    src_real = os.path.realpath(src)
+    dst = os.path.realpath(dst)
+    if src_real == dst:
+        return
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if os.path.exists(dst):
+        os.replace(dst, dst + ".bak." + str(int(time.time())))
+    if os.path.islink(src):
+        os.unlink(src)
+    elif os.path.exists(src):
+        shutil.move(src, dst)
+    os.makedirs(os.path.dirname(src), exist_ok=True)
+    os.symlink(dst, src)
+
+
+def setup_sync(target=None, assume_yes=False):
+    if not assume_yes and not sys.stdin.isatty():
+        fail("setup-sync needs an interactive terminal")
+    default_dir = os.path.join(HOME, "Development", "sass-learning")
+    if not target:
+        target = prompt("Repo directory or git URL", default_dir, default_dir)
+        if not target:
+            fail("cancelled")
+    target = os.path.expanduser(target)
+    remote = target if looks_like_url(target) else None
+    if remote:
+        target = prompt("Clone into", default_dir, default_dir) or default_dir
+        target = os.path.expanduser(target)
+    if not assume_yes and not confirm("Move learning data into %s and symlink it back?" % target):
+        fail("cancelled")
+
+    if remote:
+        if os.path.isdir(os.path.join(target, ".git")):
+            subprocess.run(["git", "-C", target, "pull", "--rebase", "--autostash"], check=False)
+        else:
+            subprocess.run(["git", "clone", remote, target], check=False)
+    if not os.path.isdir(os.path.join(target, ".git")):
+        os.makedirs(target, exist_ok=True)
+        subprocess.run(["git", "-C", target, "init"], check=False)
+
+    move_into(CONFIG, os.path.join(target, "learning.jsonc"))
+    move_into(STATE, os.path.join(target, "state.json"))
+
+    gitignore = os.path.join(target, ".gitignore")
+    if not os.path.exists(gitignore):
+        with open(gitignore, "w", encoding="utf-8") as handle:
+            handle.write("*.bak.*\n")
+
+    subprocess.run(["git", "-C", target, "add", "-A"], check=False)
+    staged = subprocess.run(["git", "-C", target, "diff", "--cached", "--quiet"], check=False)
+    if staged.returncode != 0:
+        subprocess.run(["git", "-C", target, "commit", "-m", "learning: import tracks"], check=False)
+    if remote:
+        subprocess.run(["git", "-C", target, "push", "-u", "origin", "HEAD"], check=False)
+
+    sync()
+    print("sync repo: " + target)
+    print("desktop:   clone that repo, edit learning.jsonc, then 'sass-learn push'")
+    print("laptop:    'sass-learn pull' to fetch curriculum and progress")
+
+
+def main(argv):
+    args = argv[1:]
+    if not args or args[0] in ("-h", "--help", "help"):
+        print(USAGE)
+        return
+    command = args[0]
+    rest = args[1:]
+
+    if command == "sync" and not rest:
+        sync()
+    elif command == "status" and not rest:
+        status()
+    elif command == "validate" and not rest:
+        validate_cmd()
+    elif command == "next":
+        track_filter = None
+        do_open = False
+        index = 0
+        while index < len(rest):
+            if rest[index] == "--open":
+                do_open = True
+                index += 1
+            elif rest[index] == "--track" and index + 1 < len(rest):
+                track_filter = rest[index + 1]
+                index += 2
+            else:
+                fail(USAGE)
+        next_item(track_filter, do_open)
+    elif command in ("done", "toggle") and len(rest) == 2:
+        (done if command == "done" else toggle)(rest[0], rest[1])
+    elif command == "add-track" and not rest:
+        add_track()
+    elif command == "add-item" and len(rest) <= 1:
+        add_item(rest[0] if rest else None)
+    elif command == "remove-track" and len(rest) <= 1:
+        remove_track(rest[0] if rest else None)
+    elif command == "edit" and not rest:
+        edit()
+    elif command == "doctor" and not rest:
+        doctor()
+    elif command == "setup-sync" and len(rest) <= 2:
+        assume_yes = "--yes" in rest
+        rest = [item for item in rest if item != "--yes"]
+        setup_sync(rest[0] if rest else None, assume_yes)
+    elif command == "pull" and not rest:
+        pull()
+    elif command == "push" and not rest:
+        push()
+    else:
+        fail(USAGE)
+
+
+if __name__ == "__main__":
+    main(sys.argv)

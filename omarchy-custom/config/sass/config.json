@@ -1,0 +1,8 @@
+{
+  "logLevel": "info",
+  "keepVisibleOnFocusLoss": false,
+  "currencyRates": true,
+  "remToPxRate": 16,
+  "workHoursPerDay": 8,
+  "clockFormat": "auto"
+}
