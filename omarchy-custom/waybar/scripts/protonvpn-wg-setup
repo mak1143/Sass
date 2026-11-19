@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Import a ProtonVPN WireGuard .conf into NetworkManager and prepare it for
+# the Waybar VPN pill.
+#
+# Usage: protonvpn-wg-setup [path/to/proton.conf]
+#
+# Get the file from https://account.protonvpn.com -> Downloads ->
+# WireGuard configuration. Pick a server, download the .conf, then run this.
+# Rename it to something short (under 15 characters) if the download name is
+# long; WireGuard interfaces are limited to 15 characters.
+
+set -euo pipefail
+
+NAME="${PROTONVPN_CONNECTION:-ProtonVPN}"
+
+usage() {
+  cat <<EOF
+Usage: protonvpn-wg-setup <path/to/protonvpn.conf>
+
+Imports a ProtonVPN WireGuard configuration into NetworkManager as
+"$NAME", owned by the current user so it can be toggled without sudo.
+
+Options:
+  PROTONVPN_CONNECTION   Connection name to create (default: ProtonVPN)
+EOF
+}
+
+conf="${1:-}"
+if [[ -z "$conf" ]]; then
+  if [[ -t 0 ]]; then
+    read -r -p "ProtonVPN WireGuard .conf path: " conf
+  else
+    usage
+    exit 1
+  fi
+fi
+[[ -f "$conf" ]] || { echo "No such file: $conf" >&2; exit 1; }
+grep -qE '^[[:space:]]*\[Interface\]' "$conf" ||
+  { echo "Not a WireGuard config (missing [Interface]): $conf" >&2; exit 1; }
+command -v nmcli >/dev/null ||
+  { echo "nmcli not found. Is NetworkManager installed?" >&2; exit 1; }
+
+if nmcli -t -f NAME connection show | grep -qxF "$NAME"; then
+  echo "A NetworkManager connection named \"$NAME\" already exists." >&2
+  echo "Remove it first with: nmcli connection delete \"$NAME\"" >&2
+  exit 1
+fi
+
+before="$(nmcli -t -f UUID connection show | sort)"
+sudo nmcli connection import type wireguard file "$conf" >/dev/null
+after="$(nmcli -t -f UUID connection show | sort)"
+
+uuid="$(comm -13 <(printf '%s\n' "$before") <(printf '%s\n' "$after") | head -n1)"
+if [[ -z "$uuid" ]]; then
+  echo "Import failed: NetworkManager did not create a new connection." >&2
+  exit 1
+fi
+
+# Rename to a stable id, keep it from auto-connecting at boot, and let this
+# user bring it up/down without a polkit prompt.
+sudo nmcli connection modify "$uuid" \
+  connection.id "$NAME" \
+  connection.autoconnect no \
+  connection.permissions "user:$USER"
+
+# Import connects immediately; leave the machine on its current route.
+sudo nmcli connection down "$uuid" >/dev/null 2>&1 || true
+
+echo "Imported \"$NAME\" ($uuid)"
+echo
+echo "Toggle it from the bar, or with:"
+echo "  nmcli connection up \"$NAME\""
+echo "  nmcli connection down \"$NAME\""

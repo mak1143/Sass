@@ -1,0 +1,26 @@
+/* Add #custom-network to the shared module selector so the off state keeps
+   the normal wifi look. */
+#custom-network {
+  background: alpha(@color12, 0.15);
+  border-radius: 5px;
+  padding: 0 9px;
+  margin: 4px 2px;
+}
+
+/* iOS Control Center-style VPN pill: shown by custom/network while a
+   WireGuard connection is active. Off state keeps the normal wifi glyph. */
+#custom-network.vpn-on {
+  background: #ffffff;
+  color: #1c1c1e;
+  border-radius: 14px;
+  padding: 0 10px 0 8px;
+  margin: 4px 2px;
+}
+
+#custom-network.vpn-on:hover {
+  background: #f2f2f7;
+}
+
+#custom-network.disconnected {
+  color: @color1;
+}

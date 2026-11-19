@@ -30,13 +30,19 @@ install_file "$here/config/chromium-flags.conf"        "$HOME/.config/chromium-f
 install_file "$here/applications/sass-settings.desktop" "$HOME/.local/share/applications/sass-settings.desktop"
 install_file "$here/plugin/ui/LauncherWindow.qml"      "$HOME/.config/omarchy/plugins/hyprlustdennis.sass/ui/LauncherWindow.qml"
 install_file "$here/docs/hacking-roadmap.md"           "$HOME/Development/hacking-roadmap.md"
+install_file "$here/waybar/scripts/vpn-status"         "$HOME/.config/waybar/scripts/vpn-status"
+install_file "$here/waybar/scripts/vpn-toggle"         "$HOME/.config/waybar/scripts/vpn-toggle"
+install_file "$here/waybar/scripts/protonvpn-wg-setup" "$HOME/.local/bin/protonvpn-wg-setup"
 if [[ -d $zen_profile ]]; then
   install_file "$here/browser/zen-user.js" "$zen_profile/user.js"
 else
   echo "skipped   Zen profile not found: $zen_profile"
 fi
 
-chmod 755 "$HOME/.local/bin/sass-learn" "$HOME/.local/bin/sass-settings"
+chmod 755 "$HOME/.local/bin/sass-learn" "$HOME/.local/bin/sass-settings" \
+  "$HOME/.config/waybar/scripts/vpn-status" \
+  "$HOME/.config/waybar/scripts/vpn-toggle" \
+  "$HOME/.local/bin/protonvpn-wg-setup"
 
 "$HOME/.local/bin/sass-learn" sync
 

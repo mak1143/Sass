@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Waybar custom module: shows the normal network glyph, and switches to an
+# iOS Control Center-style VPN pill while a WireGuard connection is active.
+#
+# Output: {"text": ..., "tooltip": ..., "class": [...]}
+# Debug preview: VPN_STATUS_FAKE=on ./vpn-status
+
+set -uo pipefail
+
+vpn_conn=""
+vpn_dev=""
+wifi_conn=""
+wifi_dev=""
+eth_conn=""
+eth_dev=""
+
+while IFS=: read -r name type dev; do
+  case "$type" in
+    wireguard)
+      vpn_conn="$name"
+      vpn_dev="$dev"
+      ;;
+    802-11-wireless)
+      wifi_conn="$name"
+      wifi_dev="$dev"
+      ;;
+    802-3-ethernet)
+      eth_conn="$name"
+      eth_dev="$dev"
+      ;;
+  esac
+done < <(nmcli -t -f NAME,TYPE,DEVICE connection show --active 2>/dev/null)
+
+if [[ "${VPN_STATUS_FAKE:-}" == "on" ]]; then
+  vpn_conn="${vpn_conn:-ProtonVPN}"
+  vpn_dev="${vpn_dev:-proton0}"
+fi
+
+ip_of() {
+  [[ -n "$1" ]] || return 0
+  nmcli -g IP4.ADDRESS device show "$1" 2>/dev/null |
+    awk -F/ 'NF { print $1; exit }'
+}
+
+emit() {
+  jq -cn --arg text "$1" --arg tooltip "$2" --arg cls "$3" \
+    '{text: $text, tooltip: $tooltip, class: ($cls | split(" "))}'
+}
+
+if [[ -n "$vpn_conn" ]]; then
+  ip="$(ip_of "$vpn_dev")"
+  tip="VPN connected: $vpn_conn"
+  [[ -n "$ip" ]] && tip+=$'\n'"IP: $ip"
+  text='<span font_size="9216" foreground="#0A84FF">󰖟</span> <span font_size="7168" weight="bold" foreground="#1C1C1E">VPN</span>
+<span font_size="6144" foreground="#8E8E93">     On</span>'
+  emit "$text" "$tip" "vpn-on"
+  exit 0
+fi
+
+if [[ -n "$wifi_conn" ]]; then
+  signal="$(nmcli -t -f IN-USE,SIGNAL device wifi list --rescan no 2>/dev/null |
+    awk -F: '$1 == "*" { print $2; exit }')"
+  ip="$(ip_of "$wifi_dev")"
+  tip="$wifi_conn"
+  [[ -n "$signal" ]] && tip+=" (${signal}%)"
+  [[ -n "$ip" ]] && tip+=$'\n'"IP: $ip"
+  emit "󰤨" "$tip" "wifi"
+  exit 0
+fi
+
+if [[ -n "$eth_conn" ]]; then
+  ip="$(ip_of "$eth_dev")"
+  tip="$eth_conn"
+  [[ -n "$ip" ]] && tip+=$'\n'"IP: $ip"
+  emit "󰈁" "$tip" "ethernet"
+  exit 0
+fi
+
+emit "󰖪" "Disconnected" "disconnected"

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Toggle the ProtonVPN WireGuard connection managed by NetworkManager.
+# Prefers the connection named $PROTONVPN_CONNECTION (default: ProtonVPN),
+# otherwise uses the first WireGuard connection it finds.
+
+set -uo pipefail
+
+NAME="${PROTONVPN_CONNECTION:-ProtonVPN}"
+
+conn=""
+if nmcli -t -f NAME,TYPE connection show 2>/dev/null | grep -qxF "$NAME:wireguard"; then
+  conn="$NAME"
+else
+  conn="$(nmcli -t -f NAME,TYPE connection show 2>/dev/null |
+    awk -F: '$2 == "wireguard" { print $1; exit }')"
+fi
+
+if [[ -z "$conn" ]]; then
+  notify-send -a VPN "ProtonVPN" \
+    "No WireGuard connection configured yet.
+Import a ProtonVPN .conf file with protonvpn-wg-setup."
+  exit 1
+fi
+
+if nmcli -t -f NAME,TYPE connection show --active 2>/dev/null | grep -qxF "$conn:wireguard"; then
+  nmcli connection down "$conn" >/dev/null ||
+    notify-send -a VPN "ProtonVPN" "Could not disconnect $conn"
+else
+  nmcli connection up "$conn" >/dev/null ||
+    notify-send -a VPN "ProtonVPN" "Could not connect to $conn"
+fi

@@ -19,6 +19,9 @@ plugin UI file (see the caveat below).
 | `plugin/ui/LauncherWindow.qml` | `~/.config/omarchy/plugins/hyprlustdennis.sass/ui/LauncherWindow.qml` |
 | `browser/zen-user.js` | `~/.config/zen/ikz19o4s.Default (release)/user.js` |
 | `docs/hacking-roadmap.md` | `~/Development/hacking-roadmap.md` |
+| `waybar/scripts/vpn-status` | `~/.config/waybar/scripts/vpn-status` |
+| `waybar/scripts/vpn-toggle` | `~/.config/waybar/scripts/vpn-toggle` |
+| `waybar/scripts/protonvpn-wg-setup` | `~/.local/bin/protonvpn-wg-setup` |
 
 `plugin/ui/LauncherWindow.qml.upstream` is the unmodified plugin file used as
 the baseline for `launcher-quickai-sass-bottom.patch`.
@@ -65,6 +68,11 @@ copying. It then runs `sass-learn sync` and rescans the shell plugins.
   sudo pacman -S --needed libva-intel-driver libva-utils
   ```
 
+- **Waybar VPN pill**: `waybar/scripts/vpn-status` turns Waybar's network slot
+  into an iOS Control Center-style pill (blue globe, **VPN**, **On**) while a
+  ProtonVPN WireGuard connection is active, and keeps the normal wifi glyph
+  when it is not. Import a Proton `.conf` with `protonvpn-wg-setup` and click
+  the slot to toggle. See `waybar/README.md` for the two config snippets.
 ## Caveat
 
 `~/.config/omarchy/plugins/hyprlustdennis.sass` is a marketplace plugin

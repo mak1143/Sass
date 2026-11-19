@@ -1,0 +1,14 @@
+{
+  // Replace "network" with "custom/network" in modules-right, then add this
+  // block next to the other module definitions.
+  "custom/network": {
+    "format": "{text}",
+    "return-type": "json",
+    "exec": "/home/mrr_denys/.config/waybar/scripts/vpn-status",
+    "interval": 3,
+    "tooltip": true,
+    "on-click": "/home/mrr_denys/.config/waybar/scripts/vpn-toggle",
+    "on-click-right": "omarchy shell omarchy.network toggle",
+    "on-click-middle": "omarchy shell omarchy.network toggleNetwork"
+  }
+}
