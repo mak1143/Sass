@@ -32,6 +32,7 @@ link() {
 for src in "$REPO"/.config/*/; do
   name="$(basename "$src")"
   [[ "$name" == "Code" || "$name" == "nvm" || "$name" == "opencode" ]] && continue
+  [[ -z "$(ls -A "$src")" ]] && continue
   link "${src%/}" "$HOME/.config/$name"
 done
 
