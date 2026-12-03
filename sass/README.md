@@ -1,4 +1,4 @@
-# Omarchy / Sass customizations
+# Sass customizations
 
 Version-controlled snapshot of the local customizations made on this laptop.
 Everything here is user-space and survives Omarchy updates except the Sass
