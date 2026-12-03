@@ -25,6 +25,7 @@ Single source of truth for this desktop. Public repo: `github.com/mrr-denys/dotf
 .config/control-center/  GTK4 control center (cc.py)
 .config/swaync/          notification daemon
 .config/wallust/         palette templates
+.config/theme/           theme engine: themes/<name>/colors.toml, backgrounds/, scripts/
 .config/{ghostty,kitty,btop,nvim,tmux,mpv,zathura,yazi,cava,fastfetch,nwg-drawer}/
 .config/{gtk-3.0,gtk-4.0,qt5ct,qt6ct,environment.d}/
 sass/                    Sass launcher: QML UI (plugin/ui), CLI (bin/), config/
@@ -95,3 +96,29 @@ Kvantum/qt5ct/qt6ct, jamesdsp, Playwright browsers, Garuda settings stack.
 - [ ] animations on, workspace switch instant
 - [ ] `SUPER+S` (brain), `SUPER+SHIFT+G`, `SUPER+SHIFT+C` (random wallpaper) work
 - [ ] no `.conf` twins, no `*.bak` files in the tree
+
+## Themes
+
+`~/.config/theme/` is the single source for palette + wallpaper. Themes are
+`themes/<name>/colors.toml` (omarchy palette format, values only — no upstream
+code or names). Switching is done by `scripts/theme-set.sh <name>`:
+
+1. reads `colors.toml`
+2. picks a wallpaper (see below) and sets it with `awww`
+3. writes Waybar CSS, Ghostty theme, Kitty theme, swaync colours
+4. sets Hyprland border colours live and persists them in
+   `hypr/settings/theme_colors.lua`
+5. records `current` + `current-wallpaper` for login restore
+
+**Adding a wallpaper**
+
+- one theme: `~/.config/theme/backgrounds/<theme>/` (jpg/png/webp)
+- any theme: `~/.config/theme/backgrounds/global/`
+- no custom file: `generated/<theme>.png`, drawn from the palette
+
+Wallpapers are picked at random within those folders; `SUPER+CTRL+W` cycles
+them, `SUPER+CTRL+T` opens the theme picker.
+
+Generated at runtime and **not** committed: `theme/generated/`, `theme/current`,
+`theme/current-wallpaper`, `waybar/wallust/colors-waybar.css`,
+`swaync/theme-colors.css`, `ghostty/themes/*.conf`, `kitty/current-theme.conf`.

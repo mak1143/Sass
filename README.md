@@ -74,3 +74,17 @@ Adopted ideas are re-implemented and renamed, not copied wholesale.
 <img width="1425" height="900" alt="Sass launcher" src="https://github.com/user-attachments/assets/f042a870-a0fa-4896-822c-c1414cb30497" />
 
 <img width="1440" height="900" alt="Sass launcher" src="https://github.com/user-attachments/assets/1b6ec376-6364-4ff2-bf55-cbebcc80a8ae" />
+
+## Themes
+
+Eleven palettes ship in `.config/theme/themes/`: catppuccin, ethereal,
+everforest, gruvbox, jade-horse, kanagawa, last-horizon, lumon, miasma, nord,
+tokyo-night.
+
+- `SUPER+CTRL+T` — theme picker (palette + wallpaper together)
+- `SUPER+CTRL+W` — next wallpaper for the current theme
+- bar palette icon — left click picker, right click next wallpaper
+
+Add a wallpaper to `~/.config/theme/backgrounds/<theme>/` (that theme only) or
+`~/.config/theme/backgrounds/global/` (every theme). The switcher picks one at
+random and the palette always comes from the theme's `colors.toml`.

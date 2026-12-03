@@ -94,7 +94,6 @@ hl.bind("code:121", hl.dsp.exec_cmd("pamixer --toggle-mute; notify-send \" Volum
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("pactl set-source-mute @DEFAULT_SOURCE@ toggle; notify-send \"System Mic: Toggle-mute\" -t 500"))
 
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen-browser"))
-hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
 hl.bind("code:232", hl.dsp.exec_cmd("brightnessctl -c backlight set 5%-"))
 hl.bind("code:233", hl.dsp.exec_cmd("brightnessctl -c backlight set +5%"))

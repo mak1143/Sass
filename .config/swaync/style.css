@@ -203,3 +203,5 @@
 .blank-window {
   background: alpha(black, 0.25);
 }
+
+@import url("theme-colors.css");

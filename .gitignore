@@ -9,3 +9,11 @@ __pycache__/
 
 # private secrets
 .config/secrets.env
+
+# generated theme artifacts
+.config/theme/generated/
+.config/theme/current
+.config/theme/current-wallpaper
+.config/swaync/theme-colors.css
+.config/ghostty/themes/
+.config/kitty/current-theme.conf
