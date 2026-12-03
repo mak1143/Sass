@@ -19,13 +19,12 @@ hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(".local/bin/calamares.sh"))
 hl.bind(mainMod .. " + w", hl.dsp.exec_cmd("~/.config/hypr/brain/scripts/waybar_restart.sh"))
 
 local terminal = "ghostty"
-local fileManager = "Thunar"
+local fileManager = "nautilus"
 local menu = "zlaunch toggle"
 
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
-hl.bind(mainMod .. " + code:36", hl.dsp.exec_cmd("footclient"))
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
-hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("kitty"))
+hl.bind(mainMod .. " + SHIFT + RETURN", hl.dsp.exec_cmd("kitty"))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
@@ -44,15 +43,7 @@ hl.bind("SUPER + mouse:272", hl.dsp.window.drag())
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize())
 
 hl.bind(mainMod .. " + F1", hl.dsp.exec_cmd("zen-browser"))
-hl.bind(mainMod .. " + F2", hl.dsp.exec_cmd("thunderbird"))
-hl.bind(mainMod .. " + F3", hl.dsp.exec_cmd("thunar"))
-hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd("geany"))
-hl.bind(mainMod .. " + F5", hl.dsp.exec_cmd("github-desktop"))
 hl.bind(mainMod .. " + F6", hl.dsp.exec_cmd("gparted"))
-hl.bind(mainMod .. " + F7", hl.dsp.exec_cmd("inkscape"))
-hl.bind(mainMod .. " + F8", hl.dsp.exec_cmd("blender"))
-hl.bind(mainMod .. " + F9", hl.dsp.exec_cmd("meld"))
-hl.bind(mainMod .. " + F10", hl.dsp.exec_cmd("joplin-desktop"))
 hl.bind(mainMod .. " + F11", hl.dsp.exec_cmd("snapper-tools"))
 
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
@@ -96,8 +87,6 @@ hl.bind(mainMod .. " + SHIFT + 0", hl.dsp.window.move({ workspace = 10, follow =
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag())
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize())
 
 hl.bind("code:122", hl.dsp.exec_cmd("pamixer --decrease 5; notify-send \" Volume: \"$(pamixer --get-volume) -t 500"))
 hl.bind("code:123", hl.dsp.exec_cmd("pamixer --increase 5; notify-send \" Volume: \"$(pamixer --get-volume) -t 500"))
@@ -126,7 +115,7 @@ hl.bind("code:171", hl.dsp.exec_cmd("playerctl next"))
 hl.bind("code:173", hl.dsp.exec_cmd("playerctl previous"))
 
 hl.bind("F12", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only | satty --filename -"))
-hl.bind("SUPER + S", hl.dsp.exec_cmd("hyprshot -m region --freeze--clipboard-only | satty --filename -"))
+hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("hyprshot -m region --freeze--clipboard-only | satty --filename -"))
 
 hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output --clipboard-only | satty --filename -"))
 
@@ -139,10 +128,7 @@ hl.env("GTK_THEME", "Adwaita")
 hl.env("GTK2_RC_FILES", "/home/shoyo/.gtkrc-2.0")
 
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "+0" }))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.workspace.toggle_special("magic"))
+hl.bind(mainMod .. " + SHIFT + ALT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
 hl.config({
     input = {

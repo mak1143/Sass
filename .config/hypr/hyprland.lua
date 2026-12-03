@@ -12,9 +12,9 @@
 local mainMod = "SUPER"
 -- open G-Hyprland script
 -- windowrulev2=float,title:^(G-Hyprland)
-hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("footclient -w 750x600 -T G-Hyprland -e ~/.config/hypr/brain/brain.sh"))
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("ghostty --title=G-Hyprland -e ~/.config/hypr/brain/brain.sh"))
 -- disable G-hyprland
-hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd("footclient -e ~/.local/bin/bear/implement_gum.sh disable"))
+hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd("ghostty -e ~/.local/bin/bear/implement_gum.sh disable"))
 
 -- ##############################################
 -- ##                           _              ##
