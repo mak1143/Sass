@@ -66,3 +66,11 @@ pkill -x waybar; setsid waybar >/dev/null 2>&1 &
 
 Structure inspired by the Arch/Hyprland dotfiles community (Hyprlust, omarchy).
 Adopted ideas are re-implemented and renamed, not copied wholesale.
+
+## Screenshots
+
+<img width="1440" height="900" alt="Sass launcher" src="https://github.com/user-attachments/assets/b98b1106-9b0d-4bb5-a030-fcb59524d19f" />
+
+<img width="1425" height="900" alt="Sass launcher" src="https://github.com/user-attachments/assets/f042a870-a0fa-4896-822c-c1414cb30497" />
+
+<img width="1440" height="900" alt="Sass launcher" src="https://github.com/user-attachments/assets/1b6ec376-6364-4ff2-bf55-cbebcc80a8ae" />
