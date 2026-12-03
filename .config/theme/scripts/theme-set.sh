@@ -176,6 +176,8 @@ EOF
 hyprctl keyword general:col.active_border "$(rgba "$accent")" >/dev/null 2>&1 || true
 hyprctl keyword general:col.inactive_border "$(rgba "$muted")" >/dev/null 2>&1 || true
 
+"$ROOT/scripts/theme-apps.sh" "$NAME" || true
+
 # ---------------------------------------------------------------- state
 printf '%s\n' "$NAME" > "$ROOT/current"
 printf '%s\n' "$IMG" > "$ROOT/current-wallpaper"
