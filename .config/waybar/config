@@ -1,1 +1,28 @@
-/home/hypr/.config/waybar/configs/[TOP] wallust_new
+{
+  "layer": "top",
+  "position": "top",
+  "height" : 34,
+  "width" : 1200,
+  "margin-left": 50,
+"margin-right": 50,
+"margin-top": 5,
+
+  "fixed-center": true,
+  "reload_style_on_change": true,
+  "include": ["~/.config/waybar/modules"],
+  "modules-left": [
+    "custom/menu",
+    "custom/separator#blank",
+    "hyprland/window",
+  ],
+
+  "modules-center": [],
+
+  "modules-right": [
+  "network",
+  "custom/launcher",
+  "custom/control-center",
+  "custom/theme-switcher",
+  "clock",
+  ],
+}

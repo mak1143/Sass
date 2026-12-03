@@ -4,38 +4,6 @@
 {
 
 //  NUMBERS and ICONS style
-"hyprland/workspaces#4": {
-	//"format": "{name}",
-	//"format": " {name} {icon} ",
-	"format": " {icon} ",
-	"show-special": false,
-	"active-only": false,
-	"on-click": "activate",
-	"on-scroll-up": "hyprctl dispatch workspace e+1",
-	"on-scroll-down": "hyprctl dispatch workspace e-1",
-	"all-outputs": true,
-	"sort-by-number": true,
-	"persistent-workspaces": {
-		"1": [],
-		"2": [],
-		"3": [],
-		"4": [],
-	},
-	"format-icons": {
-		"1": " ",
-		"2": " ",
-		"3": " ",
-		"4": " ",
-		"5": "",
-		"6": " ",
-		"7": "",
-		"8": " ",
-		"9": " ",
-		"10": "10",
-		"focused": "",
-		"default": "",
-	},
-},
 // GROUP
 
 "group/demo": {
@@ -46,7 +14,6 @@
 "group/custom_right": {
 	"orientation": "horizontal",
 	"modules": [
-		"tray",
 		"pulseaudio",
                 "mpris",
 	]
@@ -81,14 +48,6 @@
 	"tooltip-format": "{timeTo} {power}w",
 	"on-click-middle": "~/.config/hypr/scripts/ChangeBlur.sh",
 	"on-click-right": "~/.config/hypr/scripts/Wlogout.sh",
-},
-
-"actions": {
-	"on-click-right": "mode",
-	"on-click-forward": "tz_up",
-	"on-click-backward": "tz_down",
-	"on-scroll-up": "shift_up",
-	"on-scroll-down": "shift_down"
 },
 
 "idle_inhibitor": {
@@ -211,8 +170,28 @@
 	]
 },
 
+"custom/launcher": {
+	"format": "󰍉",
+	"tooltip": false,
+	"on-click": "~/.config/waybar/scripts/sass-launch",
+	"interval": 0
+},
+"custom/control-center": {
+	"format": "",
+	"tooltip": false,
+	"on-click": "~/.config/waybar/scripts/control-center.sh",
+	"on-click-right": "blueman-manager",
+	"interval": 0
+},
+"custom/theme-switcher": {
+	"format": "󰏘",
+	"tooltip": false,
+	"on-click": "~/.config/hypr/scripts/wallpaper-switch.sh next",
+	"on-click-right": "~/.config/hypr/scripts/wallpaper-picker.sh",
+	"interval": 0
+},
 "custom/menu": {
-	"format": "{}",
+	"format": "{}",
 	"exec": "echo ; echo 󱓟 app launcher",
 	"interval": 86400, // once every day
 	"tooltip": true,
@@ -316,7 +295,8 @@
 },
 
   "hyprland/window": {
-    "format": "󰣆 {title}",
+    "format": "{title}",
+    "fallback": " Empty",
     "max-length": 40,
     "separate-outputs": false,
     "rewrite": {
@@ -324,7 +304,6 @@
       "(.*) — Mozilla Firefox": " Firefox",
       "^.*v( .*|$)": " Neovim",
       "^.*~$": "󰄛 Kitty",
-      "(.*) ": " Empty",
       "^.*pdf( .*|$)": "",
       "^.*(- Mousepad)$" :" $1"
     },
@@ -367,9 +346,9 @@
     "format": "{}",
     "format-en": "en",
     "format-ru": "ru",
-    "keyboard-name": "kingston-hyperx-alloy-fps-pro-mechanical-gaming-keyboard-1",
+    "keyboard-name": "dell-kb216-wired-keyboard",
     // "keyboard-name":"at-translated-set-2-keyboard",
-    "on-click": "hyprctl switchxkblayout kingston-hyperx-alloy-fps-pro-mechanical-gaming-keyboard-1 next",
+    "on-click": "hyprctl switchxkblayout dell-kb216-wired-keyboard next",
   },
   "group/audio": {
     "orientation": "inherit",
@@ -407,11 +386,11 @@
   "network": {
     "format": "{icon}",
     "format-icons": {
-      "wifi": ["󰤨"],
+      "wifi": [""],
       "ethernet": ["󰈁"],
       "disconnected": [""],
     },
-    "format-wifi": "󰤨",
+    "format-wifi": "",
     "format-ethernet": "󰈁",
     "format-disconnected": "󰖪",
     "format-linked": "󰈁",
@@ -429,10 +408,10 @@
     "on-click": "pgrep -x rofi &>/dev/null && notify-send rofi || networkmanager_dmenu",
   },
   "bluetooth": {
-    "format-on": "",
+    "format-on": "󰂯",
     "format-off": "󰂲",
     "format-disabled": "",
-    "format-connected": "",
+    "format-connected": "󰂱",
     "tooltip": false,
     // "tooltip-format": "{controller_alias}\t{controller_address}\n\n{num_connections} connected",
     // "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{num_connections} connected\n\n{device_enumerate}",
@@ -454,7 +433,7 @@
   },
   "group/hub": {
     "orientation": "inherit",
-    "modules": ["group/utils", "clock"],
+    "modules": ["custom/notifications", "custom/weather", "clock"],
   },
   "group/utils": {
     "orientation": "inherit",
@@ -490,7 +469,7 @@
   },
 "clock": {
 	"interval": 1,
-	"format": "{:%I:%M %p}", // AM PM format
+	"format": "{:%a %b %e  %I:%M %p}", // AM PM format
 	//"format": " {:%H:%M:%S}",
 	"format-alt": " {:%H:%M   %Y, %d %B, %A}",
 	"tooltip-format": "<tt><small>{calendar}</small></tt>",

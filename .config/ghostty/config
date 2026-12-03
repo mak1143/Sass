@@ -1,0 +1,20 @@
+theme = catppuccin-mocha.conf  
+font-size = 13
+background-blur-radius =  15
+font-family = JetBrainsMono NF
+background-opacity = 0.80
+mouse-hide-while-typing = true
+#keybind = global:cmd+s = toggle_quick_terminal
+window-decoration = true
+#background-blur-radius = 20 
+cursor-style = bar 
+window-padding-balance = true 
+adjust-cell-height = 10%
+window-padding-x = 5
+window-padding-y = 0
+window-save-state = always
+
+
+#keybindings 
+keybind = cmd+s>r=reload_config
+

@@ -1,0 +1,4 @@
+artcraft-launcher
+python-pywal
+typioca-git
+zlaunch-bin

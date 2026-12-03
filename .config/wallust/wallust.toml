@@ -1,82 +1,100 @@
-# /* ---- 💫 https://github.com/JaKooLit 💫 ---- */  #
-# wallust configuration - for wallust version 3.0
+# wallust v4-alpha sample configuration
+#
+# Copy this file to ~/.config/wallust/wallust.toml to get started.
+# All options are optional - wallust works fine with an empty config file.
+#
+# Documentation: https://explosion-mental.codeberg.page/wallust/
+# Man page:      man wallust.5
+# Migrating from v2/v3? run `wallust migrate`
 
-# How the image is parse, in order to get the colors:
-# full - resized - wal - thumb -  fastresize - kmeans
-backend = "kmeans"
+# ~ Backend ~
+# How the image is read to extract pixels. Faster backends trade some
+# precision for speed. For most images the difference is invisible.
+#   fastresize  SIMD-accelerated resize (default, recommended)
+#   resized     standard resize, aspect ratio preserved
+#   full        read every pixel - most precise, slowest
+#   thumb       fixed 512×512 crop, fastest
+#   wal         uses ImageMagick `convert`, like pywal
+backend = "fastresize"
 
-# What color space to use to produce and select the most prominent colors:
-# lab - labmixed - lch - lchmixed
-color_space = "labmixed"
+# ~ Palette ~
+# How extracted pixels are turned into a 16-color terminal scheme.
+#   salience  perceptually prominent colors (default)
+#   ansi      classic TTY layout: color1=red, color2=green, and so on
+#   kmeans    k-means clustering in Lab color space
+palette = "salience"
 
-# NOTE: All filters will fill 16 colors (from color0 to color15), 16 color
-#       variations are the 'ilusion' of more colors by opaquing color1 to color5.
-# Use the most prominent colors in a way that makes sense, a scheme:
-#  * dark        - 8 dark colors, dark background and light contrast
-#  * dark16      - Same as `dark` but uses the 16 colors trick
-#  * harddark    - Same as `dark` with hard hue colors
-#  * harddark16  - Harddark with 16 color variation
-#  * light       - Light bg, dark fg
-#  * light16     - Same as `light` but uses the 16 color trick
-#  * softdark    - Variant of softlight, uses the lightest can be [allanime, animepahe, hianime]colors and a dark
-#                   background (could be interpreted as `dark` inversed)
-#  * softdark16  - softdark with 16 color variation
-#  * softlight   - Light with soft pastel colors, counterpart of `harddark`
-#  * softlight16 - softlight with 16 color variation
+# ~ Style ~
+# dark (default) - dark background, light foreground
+# light          - light background, dark foreground
+#style = "dark"
 
-palette = "dark"
+# ~ Salience options ~
+# Only applies when palette = "salience".
+#   sampling:  How colors are picked from the histogram
+#              balanced(default), distributed, high, low
+#   intensity: Shifts the palette toward softer or punchier colors
+#              normal(default), pastel, vibrant
+#salience = { sampling = "balanced", intensity = "normal" }
 
-check_contrast=true
-threshold= 11
-#fallback_generator = "complementary"
+# ~ Kmeans options ~
+# Only applies when palette = "kmeans".
+#   k:         Number of color clusters (default: 16)
+#   min_dist:  Minimum perceptual distance (delta E) between kept colors (default: 10.0)
+#              raise to get more distinct colors, lower to keep more similar ones
+#kmeans = { k = 16, min_dist = 10.0 }
 
-# Difference between similar colors, used by the colorspace:
-#  1          Not perceptible by human eyes.
-#  1 - 2      Perceptible through close observation.
-#  2 - 10     Perceptible at a glance.
-#  11 - 49    Colors are more similar than opposite
-#  100        Colors are exact opposite
+# ~ 16-color mode ~
+# Dims color8–color14 (the bold/bright row) to give the illusion of a fuller
+# palette, usually terminals use those slots for bold text.
+#use16cols = true
 
-#threshold = 16
+# ~ Contrast check ~
+# Ensures a readable contrast between foreground and background.
+# Leave disabled unless you frequently get unreadable output.
+#check_contrast = true
+
+# ~ Saturation ~
+# Nudge color saturation after palette generation. 1–100.
+# Values above ~60 intensify colors; below ~40 mute them.
+#saturation = 50
+
+# ~ Alpha ~
+# Exposes an `alpha` variable inside templates (e.g. for compositor opacity).
+# Has no effect outside of templating. Default: 100 (fully opaque).
+#alpha = 100
 
 [templates]
-cava.template = 'colors-cava'
-cava.target = '~/.config/cava/config'
+# Render color variables into any config file. Use single quotes for paths
+# to avoid backslash escaping (matters on Windows).
+# Keys:
+#   template  relative path inside ~/.config/wallust/  (the source)
+#   target    absolute path where the result is written (the destination)
+#   pywal     set to true to use {color0} pywal-style syntax instead of {{color0}}
+#   max_depth only when template/target are directories - limits recursion depth
+# Examples:
+#   zathura  = { template = 'zathura',  target = '~/.config/zathura/zathurarc' }
+#   dunst    = { template = 'dunst',    target = '~/.config/dunst/dunstrc' }
+#   kitty    = { template = 'kitty',    target = '~/.config/kitty/kitty.conf' }
+#   # directory: template every file inside src/ into dst/
+#   glava    = { template = 'glava/',   target = '~/.config/glava/', max_depth = 1 }
+#   # pywal compatibility
+#   wal      = { template = 'wal/',     target = '~/.cache/wal/', pywal = true }
+waybar = { template = 'waybar-colors', target = '~/.config/waybar/wallust/colors-waybar.css' }
 
-hypr.template = 'colors-hyprland.conf'
-hypr.target = '~/.config/hypr/wallust/wallust-hyprland.conf'
+[hooks]
+# Shell commands run after every palette generation, skip all with --no-hooks
+reload_waybar = "pkill -SIGUSR2 -x waybar || true"
+# Examples:
+## reload your compositor
+#picom    = "pkill -USR1 picom"
+## set a random wallpaper with swww
+#wallpaper = """swww img "$(find ~/Pictures/Wallpapers -type f | shuf -n 1)" """
 
-rofi.template = 'colors-rofi.rasi'
-rofi.target = '~/.config/rofi/wallust/colors-rofi.rasi'
-
-waybar.template = 'colors-waybar.css'
-waybar.target = '~/.config/waybar/wallust/colors-waybar.css'
-
-kitty.template = 'colors-kitty.conf'
-kitty.target = '~/.config/kitty/kitty-colors.conf'
-
-swaync.template = 'colors-swaync.css'
-swaync.target = '~/.config/swaync/wallust/colors-wallust.css'
-
-#macchina.template = 'colors-macchina.toml'
-#macchina.target = '~/.config/macchina/themes/wallust.toml'
-
-#wezterm.template = 'colors-wezterm.toml'
-#wezterm.target = '~/.config/wezterm/colors/wallust.toml'
-
-zathura.template = 'colors-zathura'
-zathura.target = '~/.config/zathura/zathurarc'
-
-#pywal-colors = { template = 'colors-pywal.json', target = '~/.cache/wal/colors.json'}
-
-rmpc = { template = 'rmpc.ron', target = '~/.config/rmpc/themes/wallust.ron'}
-
-#Walogram
-
-shell-colors = { src = "colors.sh", dst = "~/.cache/wal/colors.sh" }
-wallpaper-path = { src = "wallpaper", dst = "~/.cache/wal/wal"}
-
-##Neovim
-neopywal.template = "colors_neopywal.vim"
-neopywal.target = "~/.cache/wallust/colors_neopywal.vim"
-
+[templated_hooks]
+# Like [hooks] but the command is rendered as a Jinja2 template first, giving
+# access to the same variables as templates: colors, wallpaper, palette, etc.
+# Skip all with --no-templated-hooks.
+# Examples:
+#notify = "notify-send 'wallust' 'Generated from {{wallpaper | basename}} ({{palette}})'"
+#waybar = "echo '#{background}' > /tmp/wallust-bg"

@@ -1,0 +1,11 @@
+# generated / machine state
+.config/waybar/wallust/colors-waybar.css
+.config/waybar/**/*.bak*
+*.log
+*.bak
+*.bak.*
+.DS_Store
+__pycache__/
+
+# private secrets
+.config/secrets.env

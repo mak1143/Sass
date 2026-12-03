@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Sass launcher (omarchy-shell plugin). Falls back gracefully on non-Omarchy hosts.
+set -uo pipefail
+
+if command -v omarchy-shell >/dev/null 2>&1; then
+  # plugin IPC: omarchy-shell <plugin> <action>
+  if omarchy-shell sass toggle >/dev/null 2>&1; then exit 0; fi
+  if omarchy-shell sass >/dev/null 2>&1; then exit 0; fi
+  if omarchy-shell shell toggle >/dev/null 2>&1; then exit 0; fi
+fi
+
+if command -v sass-launcher >/dev/null 2>&1; then exec sass-launcher; fi
+if command -v sass >/dev/null 2>&1; then exec sass; fi
+
+if command -v notify-send >/dev/null 2>&1; then
+  notify-send -a Sass "Sass launcher" "Not installed on this host yet (omarchy-shell plugin)."
+else
+  echo "Sass launcher: not installed on this host yet." >&2
+fi
