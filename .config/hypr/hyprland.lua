@@ -63,7 +63,7 @@ require("settings.desktop_look")
 require("settings.desktop_motion")
 require("settings.window_rules")
 require("settings.hotkeys")
-require("settings.theme_colors")
+-- require("settings.theme_colors")  -- paused: theme colours
 
 -- frosted-glass layer rules
 require("settings.layer_rules")
@@ -71,6 +71,5 @@ require("settings.layer_rules")
 -- Start the bar with the session (no manual command needed).
 hl.on("hyprland.start", function()
   hl.exec_cmd("pgrep -x waybar >/dev/null || waybar")
-  -- restore the last theme (palette + wallpaper) without re-randomising it
   hl.exec_cmd("~/.config/theme/scripts/theme-set.sh \"$(cat ~/.config/theme/current 2>/dev/null || echo catppuccin)\" \"$(cat ~/.config/theme/current-wallpaper 2>/dev/null || true)\"")
 end)

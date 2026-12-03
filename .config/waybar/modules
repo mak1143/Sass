@@ -186,8 +186,8 @@
 "custom/theme-switcher": {
 	"format": "󰏘",
 	"tooltip": false,
-	"on-click": "~/.config/theme/scripts/theme-picker.sh",
-	"on-click-right": "~/.config/theme/scripts/theme-bg-next.sh",
+	"on-click": "~/.config/hypr/scripts/wallpaper-switch.sh next",
+	"on-click-right": "~/.config/hypr/scripts/wallpaper-picker.sh",
 	"interval": 0
 },
 "custom/menu": {

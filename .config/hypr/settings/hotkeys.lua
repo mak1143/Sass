@@ -29,5 +29,6 @@ hl.bind(mainMod .. " + ALT + TAB", hl.dsp.group.next())
 hl.bind(mainMod .. " + SHIFT + ALT + TAB", hl.dsp.group.prev())
 
 -- Themes: pick a theme (palette + wallpaper), or cycle the current theme's wallpapers.
-hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd("~/.config/theme/scripts/theme-picker.sh"))
-hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("~/.config/theme/scripts/theme-bg-next.sh"))
+-- paused: theme switching
+-- hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd("~/.config/theme/scripts/theme-picker.sh"))
+-- hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("~/.config/theme/scripts/theme-bg-next.sh"))
